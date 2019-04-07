@@ -1,3 +1,4 @@
+# Concatenated Words
 The [concatenated words question](https://leetcode.com/problems/concatenated-words/) asks us to find the strings in a set of strings that are a concatenation of other strings in the set. For example, given the following input: ["cat","cats","catsdogcats","dog","dogcatsdog","hippopotamuses","rat","ratcatdogcat"], the string "catsdogcats" in a concatenation of "cats" and "dog". You can find my solution to the concatenated words questions [here](https://github.com/darrenmhassan/coding-interview-questions/blob/master/FindAllConcatWords.java).
 
 There were a couple of gotchas to this question:

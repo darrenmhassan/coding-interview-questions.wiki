@@ -1,1 +1,1 @@
-Use of recursion.
+Use of recursion in the FindAllConcatWords.java solution.

@@ -8,9 +8,9 @@ Let's consider some potential scenarios a solution will need to handle. If the a
 
 It should be clear from the last example that it will be necessary for our solution to branch at buy and sell decisions in order to explore more of the solution space. For example, if we'd bought on day one for 3 and sold on day three for 5 we'd have made a profit of 2 and missed out on later transactions that would have made a profit of 3.
 
-I initially reached for my goto tool when faced with a problem that requires branching at decision points, Recursion. My recursive solution consists of a method that takes as input the day, transaction count, buy price, profit and a boolean used to switch between buying and selling. The method uses a while loop to iterate through the input array calling itself at every buy and sell decision. The loop terminates at the end of the input array or after two transactions, at which point it compares the profit for a sequence of buy and sell transactions against the maximum profit thus far, which is stored in a class field. The recursive solution worked well on small input arrays, but exceeded the time limit for an array containing 999 elements where it took approximately 2 minutes and 34 seconds.
+I initially reached for my goto tool when faced with a problem that requires branching at decision points, Recursion. My recursive solution consists of a method that takes as input the day, transaction count, buy price, profit and a boolean used to switch between buying and selling. The method uses a While loop to iterate through the input array calling itself at every buy and sell decision. The loop terminates at the end of the input array or after two transactions, at which point it compares the profit for a sequence of buy and sell transactions against the maximum profit thus far, which is stored in a class field. The recursive solution worked well on small input arrays, but exceeded the time limit for an array containing 999 elements where it took approximately 2 minutes and 34 seconds.
 
-On a hunch that recursion is less efficient than an iterative solution, I converted my recursive solution into one that consisted of loops. The iterative solution consists of two For loops, one nested in the other to calculate the maximum profit from one transaction, and four nested For loops to calculate the maximum profit from two transactions. For one transaction, by comparing the `ith` element with the `jth` element where `i < j` we can find the maximum profit from one transaction that bought on day `i`. For two transactions, by comparing the `ith` element with the `jth` element where `i < j` and by comparing the `kth' element with the `lth` element where 'i < j < k < l` we can find the maximum profit from two transaction where the first buy happens on day `i`. The iterative solution took approximately 1 minute and 16 seconds to find the maximum profit for an array containing 999 elements, so an improvement over the recursive solution, but still too slow.
+On a hunch that recursion is less efficient than an iterative solution, I converted my recursive solution into one that consisted of loops. The iterative solution consists of two For loops, one nested in the other to calculate the maximum profit from one transaction, and four nested For loops to calculate the maximum profit from two transactions. For one transaction, by comparing the `ith` element with the `jth` element where `i < j` we can find the maximum profit from one transaction that bought on day `i`. For two transactions, by comparing the `ith` element with the `jth` element where `i < j` and by comparing the `kth` element with the `lth` element where `i < j < k < l` we can find the maximum profit from two transactions where the first buy happens on day `i`. The iterative solution took approximately 1 minute and 16 seconds to find the maximum profit for an array containing 999 elements, so an improvement over the recursive solution, but still too slow.
 
 I then realized that when calculating the profit from two transactions, my iterative solution re-calculated profits that it had already calculated for one transaction. Let me illustrate with an example, given the input array `[1, 3, 0, 4]` my iterative solution finds the maximum profit for one transaction from:
 1. buying on day one and selling on day two, three and four.
@@ -22,3 +22,23 @@ When calculating the maximum profit for two transactions, my iterative solution 
 2. buying on day three and selling on day four (duplicated computation).
 
 By saving the profits calculated for one transaction I could eliminate duplicate computation and reduce the time taken to calculate the maximum profit for an array containing 999 elements from approximate 1 minute and 16 seconds to 0.297 seconds. I'm calling this my "loop with pre-compute" solution. The loop with pre-compute solution would have probably been quick enough if the largest input array contained 999 elements, but LeetCode had an input array with 10,000 elements, for which my loop with pre-compute solution took 1 minute and 45 seconds.
+
+It was at this point that I realized that I could calculate the profit from every possible transaction with two For loops, one nested in the other. The profits could be stored in a matrix and the maximum profit found by searching the matrix. For example, the profits for the input array `[1, 3, 0, 4]` could be stored in a matrix as:
+
+     | 1| 3| 0| 4
+    _______________
+    1| 0, 2, -1, 3
+    3| 2, 0, -3, 1
+    0| -1 -3, 0, 4
+    4| 3, 1, 4, 0
+
+By only storing positive profits, I could reduce the amount of data stored and the search space to find the maximum profit: 
+
+    1 -> {profit: 3, jth: 3}, {profit: 2, jth: 1}
+    3 -> {profit: 1, jth: 3}
+    0 -> {profit: 4, jth: 3}
+    4 ->
+
+I implement this approach with two For loops, one nested in the other. In the inner loop, I stored the profits for a buy at the `ith` index in a TreeMap data structure where the key is the profit and the value is the sell day (`jth` index). The TreeMap data structure stores its elements in a balanced (Red-Black) tree, which allows me to iterate through sell days in descending profit order. After iterating through all the possible sells for a buy on day i, my implementation copied the x (where x is configurable) most profitable sells into a 2-d array. I found it's more efficient to copy from a TreeMap into a 2-d array then maintain an array of TreeMap. 
+
+After building a 2-d array of n by x elements, my implementation went through the array comparing the sum of the x most profitable transaction on day i plus the most profitable transaction on day j where `i < j`. It was only necessary to look at the most profitable transaction on day j as the maximum profit cannot result from two transaction that are both not the most profitable transaction on their respective day.
